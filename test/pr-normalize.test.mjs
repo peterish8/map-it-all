@@ -59,7 +59,7 @@ test('S2 check runs are observations for head A with run, attempt and job, and n
   const { observations } = normalized('S2-late-green-old-head');
   const runs = observations.filter((o) => o.kind === 'check_run');
   const byRun = (id) => runs.find((o) => o.checkRunId === id);
-  assert.deepEqual(runs.map((o) => o.checkRunId), [9101, 9103, 9102], 'sorted by SHA, name, then ID');
+  assert.deepEqual(runs.map((o) => o.checkRunId), [9101, 9102, 9103], 'sorted by SHA, kind, then ID (run order)');
   assert.ok(runs.every((o) => o.checkedSha === A), 'the SHA comes from the answer that named the commit');
   assert.deepEqual([9101, 9102, 9103].map((id) => byRun(id).attempt), [1, 1, 2], 'the attempt comes from the job answer');
   assert.deepEqual([9101, 9102, 9103].map((id) => byRun(id).runId), [61, 61, 61]);
@@ -142,7 +142,7 @@ test('a check run without a valid head SHA is dropped with a note, never attribu
 
 test('observations are sorted by a stable key, so the order of the answers never shows', () => {
   const { observations } = normalized('S2-late-green-old-head');
-  const keys = observations.map((o) => `${o.checkedSha}|${o.name}|${o.kind}|${o.checkRunId ?? o.statusId}`);
+  const keys = observations.map((o) => `${o.checkedSha}|${o.kind}|${String(o.checkRunId ?? o.statusId).padStart(15, '0')}`);
   assert.deepEqual(keys, [...keys].sort());
   assert.equal(new Set(observations.map((o) => o.id)).size, observations.length, 'one observation per provider ID');
 });

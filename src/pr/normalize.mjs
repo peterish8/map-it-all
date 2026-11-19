@@ -140,7 +140,8 @@ function statusObservations({ queriedSha, body, observedAt, notes }) {
   return out;
 }
 
-const orderKey = (o) => [o.checkedSha, o.name, o.kind, String(o.checkRunId ?? o.statusId ?? 0).padStart(15, '0')].join('\u0000');
+// Stable order: by commit, then kind (check run before status), then provider ID (the order GitHub issued them).
+const orderKey = (o) => [o.checkedSha, o.kind, String(o.checkRunId ?? o.statusId ?? 0).padStart(15, '0'), o.name].join('\u0000');
 
 /**
  * normalize({ target, observedAt, pullRequest, commits, rules, branch, checkRuns, commitStatuses, jobs })
