@@ -23,10 +23,13 @@ export function validateRef(text) {
   return text;
 }
 
-/** Runs git with argv only and the flags packets need (no quoted paths, no external or text-conversion diff). */
-export function git(root, args) {
+/**
+ * Runs git with argv only and the flags packets need (no quoted paths, no external diff). `input` is written to
+ * stdin (used for NUL-separated path lists). The caller checks `status`.
+ */
+export function git(root, args, { input } = {}) {
   return spawnSync('git', ['-c', 'core.quotepath=off', '-c', 'diff.external=', ...args], {
-    cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024,
+    cwd: root, encoding: 'utf8', windowsHide: true, maxBuffer: 256 * 1024 * 1024, input,
   });
 }
 
