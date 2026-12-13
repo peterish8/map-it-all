@@ -17,7 +17,7 @@ import { runWorker, setEnabled, status as realtimeStatus } from './realtime.mjs'
 import { findRecords, loadStore } from './store.mjs';
 import { renderView } from './view.mjs';
 
-const VALUE_FLAGS = ['root', 'out', 'kind', 'flag', 'limit', 'agent', 'profile', 'direction', 'depth', 'docs', 'only', 'worker-ready'];
+const VALUE_FLAGS = ['root', 'out', 'kind', 'flag', 'limit', 'agent', 'profile', 'direction', 'depth', 'docs', 'only', 'worker-ready', 'repo', 'history'];
 
 function parse(argv) {
   const opts = { _: [], flags: {} };
@@ -58,6 +58,7 @@ const COMMANDS = [
   ['ensure', '', 'rebuild only if HEAD or the working tree changed'],
   ['memory', 'list | recall <query> | forget <id>', 'inspect project memory'],
   ['handoff', '', 'print the saved session handoff'],
+  ['pr', 'status <PR URL | NUMBER --repo OWNER/REPO> [--json] [--history N]', 'read one pull request through your gh login, read-only, with no model calls: ready or not, with named blockers (exit 0 ready, 1 not ready, 2 usage, 4 unavailable or incomplete)'],
   ['tokens', '', 'measure the token cost of each MCP tool profile'],
   ['mcp', '[--profile minimal|standard|full]', 'run the MCP server on stdio'],
 ];
@@ -109,6 +110,12 @@ export async function main(argv) {
   if (flags.version || cmd === '-v' || cmd === 'version') { console.log(VERSION); return; }
   if (cmd === '-h') { console.log(HELP); return; }
   if (flags.help) { console.log(commandHelp(cmd === 'help' ? rest[0] : cmd)); return; }
+  if (cmd === 'pr') {
+    // PR reads need no map: route before any root, config or output folder is resolved.
+    const { runPr } = await import('./pr/command.mjs');
+    process.exitCode = runPr({ args: rest, flags });
+    return;
+  }
   const demo = cmd === 'demo';
   const root = demo ? path.join(PKG_ROOT, 'examples', 'demo-app')
     : path.resolve(flags.root === true || !flags.root ? process.env.MAP_IT_ALL_ROOT || process.cwd() : flags.root);
